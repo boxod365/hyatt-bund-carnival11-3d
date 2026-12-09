@@ -1291,10 +1291,10 @@
       return s;
     });
     const CUE_PRESETS = {
-      dark:       { hemi: 0.14,  sun: 0.50, house: 2.6, dome: 1.6,  wall: 2.2,  wash: 18, key: 62, halo: 0.0, beamOp: 0.0, leaf: 0.14, cove: 0.0, bloom: 0.34 },
-      opening:    { hemi: 0.17,  sun: 0.85, house: 3.4, dome: 2.0,  wall: 2.6,  wash: 22, key: 68, halo: 0.0, beamOp: 0.0, leaf: 0.18, cove: 0.0, bloom: 0.32 },
-      forum:      { hemi: 0.20,  sun: 0.88, house: 4.0, dome: 2.4,  wall: 3.0,  wash: 24, key: 74, halo: 0.0, beamOp: 0.0, leaf: 0.22, cove: 0.0, bloom: 0.30 },
-      transition: { hemi: 0.15,  sun: 0.80, house: 2.8, dome: 1.8,  wall: 2.4,  wash: 20, key: 64, halo: 0.0, beamOp: 0.0, leaf: 0.15, cove: 0.0, bloom: 0.36 },
+      dark:       { hemi: 0.068, sun: 0.50, house: 0.55, dome: 0.18, wall: 0.40, wash: 16, key: 64, halo: 0.0, beamOp: 0.0, leaf: 0.045, cove: 0.0, bloom: 0.34 },
+      opening:    { hemi: 0.082, sun: 0.85, house: 0.80, dome: 0.25, wall: 0.55, wash: 20, key: 70, halo: 0.0, beamOp: 0.0, leaf: 0.060, cove: 0.0, bloom: 0.33 },
+      forum:      { hemi: 0.105, sun: 0.88, house: 1.15, dome: 0.40, wall: 0.80, wash: 22, key: 76, halo: 0.0, beamOp: 0.0, leaf: 0.080, cove: 0.0, bloom: 0.31 },
+      transition: { hemi: 0.075, sun: 0.80, house: 0.65, dome: 0.22, wall: 0.48, wash: 18, key: 66, halo: 0.0, beamOp: 0.0, leaf: 0.050, cove: 0.0, bloom: 0.36 },
       day:        { hemi: 0.52,  sun: 1.45, house: 24,  dome: 11.0, wall: 12.5, wash: 16, key: 34, halo: 5.5, beamOp: 0.0, leaf: 1.35, cove: 2.2, bloom: 0.14 },
     };
     let haloBaseIntensity = 0;
@@ -1357,9 +1357,9 @@
       if (wallLessMode || isDarkInterior) {
         const darkEnvTex = getDarkShowEnvRT().texture;
         if (scene.environment !== darkEnvTex) scene.environment = darkEnvTex;
-        // V10 Proposal-Grade Architectural Dark: keeps dramatic Hero focal contrast while gently revealing Hyatt walnut walls, leaf ceiling & 370 auditorium chairs!
-        scene.environmentIntensity = wallLessMode ? 0.52 : (currentZone === 'cocktail' ? 0.34 : 0.24);
-        renderer.toneMappingExposure = wallLessMode ? 1.10 : (currentZone === 'cocktail' ? 1.07 : 1.06);
+        // V10.1 Deep Cinema Velvet Dark: subdued ceiling & walls so 18x5m Hero LED & mirror stage command absolute focus while preserving subtle walnut/seat contours!
+        scene.environmentIntensity = wallLessMode ? 0.52 : (currentZone === 'cocktail' ? 0.34 : 0.115);
+        renderer.toneMappingExposure = wallLessMode ? 1.10 : (currentZone === 'cocktail' ? 1.07 : 1.03);
       } else if (isDay) {
         const dayEnvTex = getHotelDayEnvRT().texture;
         if (scene.environment !== dayEnvTex) scene.environment = dayEnvTex;
@@ -1397,7 +1397,7 @@
           u.uFMax.value = 0.96;
           u.uStrength.value = 1.32;
           u.uScreenBoost.value = 0.58;
-          u.uHeroGain.value = 0.86;
+          u.uHeroGain.value = 0.92;
           u.uDarkClip.value = 0.0;
           u.uBlur.value = 0.00018;
           u.uTint.value.set('#ffffff');
@@ -1474,17 +1474,17 @@
           setPoolSpot(2, [11.4,   9.85, 4.92], [5.4, -1.2, 1.6], '#eef5ff', p.wash, 28, Math.PI * 0.32, 0.68, 1.35);
           overheadHeroLensMats.forEach(m => { if (m.color) m.color.setRGB(1.18, 1.15, 1.10); });
         } else {
-          // V10 PROPOSAL-GRADE ARCHITECTURAL DARK SHOW:
-          // - Gentle even architectural ambient lift so clients feel Hyatt walnut walls, leaf ceiling, 2-row white VIP & rear 370 seats!
-          // - REAL 3D overhead Hero top fixtures (15) AND Left/Right Side-Wall Track Lamps (12) brightly lit!
-          // - Dual Side-Wall Cross-Wash SpotLights (from real left/right boom coordinates) + Overhead Key Spot onto stage speakers!
-          setPoolPoint(0, [16.5,  0.0, 5.4], '#e2ecff', p.house, 44, 1.28);
-          setPoolPoint(1, [31.5,  0.0, 5.4], '#dce6fa', p.house * 0.92, 44, 1.28);
-          setPoolPoint(2, [22.0,  0.0, 6.2], '#ffebd2', p.dome, 38, 1.32);
-          setPoolPoint(3, [10.6, -13.6, 4.92], '#fff0d6', 6.8, 25, 1.38);
-          setPoolPoint(4, [11.8,   9.6, 4.92], '#eef5ff', 6.8, 25, 1.38);
-          setPoolPoint(6, [26.0, -7.8, 5.2], '#ffe8cc', p.wall, 28, 1.40);
-          setPoolPoint(7, [26.0,  7.6, 5.2], '#ffe8cc', p.wall, 28, 1.40);
+          // V10.1 DEEP CINEMA DARK CONTRAST:
+          // - Ceiling & side walls noticeably darker so the 18x5m Hero screen & obsidian mirror reflection POP strongly!
+          // - Subtle low-key architectural outline preserves walnut walls, leaf ceiling silhouettes, 2-row white VIP & rear 370 seats.
+          // - REAL 3D overhead Hero top fixtures (15) AND Left/Right Side-Wall Track Lamps (12) remain brightly lit!
+          setPoolPoint(0, [16.5,  0.0, 4.4], '#dbe6ff', p.house, 36, 1.42);
+          setPoolPoint(1, [31.5,  0.0, 4.4], '#d4e0fa', p.house * 0.85, 36, 1.42);
+          setPoolPoint(2, [22.0,  0.0, 5.8], '#ffebd2', p.dome, 28, 1.50);
+          setPoolPoint(3, [10.6, -13.6, 4.92], '#fff0d6', 2.2, 16, 1.55);
+          setPoolPoint(4, [11.8,   9.6, 4.92], '#eef5ff', 2.2, 16, 1.55);
+          setPoolPoint(6, [26.0, -7.8, 4.2], '#ffe8cc', p.wall, 22, 1.50);
+          setPoolPoint(7, [26.0,  7.6, 4.2], '#ffe8cc', p.wall, 22, 1.50);
           haloBaseIntensity = 0.0;
           setPoolPoint(5, [6.5, 0.0, 5.2], '#ffffff', 0.0, 16, 1.5);
           // Overhead Hero-bar key light + Left & Right Side-Wall Track-Boom stage-wash spotlights!
