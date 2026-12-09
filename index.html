@@ -1609,56 +1609,29 @@
     beamGroup.visible = false;
     b1BeamGroup.visible = false;
 
-    // V9: Real 3D Overhead Hero Top Lamp Bar — 15 physical recessed stage optic lenses directly above the 18x5m curved Hero screen!
-    // Tilted 28° forward-down so every real lamp gleams cleanly from audience eye-level AND reflects in the obsidian mirror stage (ZERO fake cone sheets!)
+    // V10.3: 100% Blender-Native Overhead Hero Top Fixtures (16 exact Backlight_Bar_00..15_LensGlow meshes, ZERO hardcoded fake bars!)
+    // Halos are attached at exact 0.000mm world centers of each real Blender Backlight_Bar_*_LensGlow mesh after GLB load.
     const overheadHeroFixtureGroup = new THREE.Group();
     overheadHeroFixtureGroup.name = 'OverheadHeroOpticalFixtures';
     scene.add(overheadHeroFixtureGroup);
-    const overheadOpticMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(1.42, 1.32, 1.16),
-      toneMapped: false,
-    });
-    overheadHeroLensMats.push(overheadOpticMat);
-    const overheadCoreGeo = new THREE.BoxGeometry(0.075, 0.036, 0.42);
-    const overheadHaloGeo = new THREE.PlaneGeometry(0.46, 0.13);
     const makeLampHaloTex = () => {
       const c = document.createElement('canvas'); c.width = 128; c.height = 64;
       const ctx = c.getContext('2d');
       const g = ctx.createRadialGradient(64, 32, 4, 64, 32, 60);
       g.addColorStop(0.0, 'rgba(255,244,218,0.85)');
-      g.addColorStop(0.35, 'rgba(255,232,190,0.34)');
+      g.addColorStop(0.35, 'rgba(255,232,190,0.32)');
       g.addColorStop(1.0, 'rgba(255,220,160,0.0)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 64);
       return new THREE.CanvasTexture(c);
     };
     const lampHaloMat = new THREE.MeshBasicMaterial({
       map: makeLampHaloTex(),
-      color: new THREE.Color(0.58, 0.52, 0.44),
-      transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+      color: new THREE.Color(0.56, 0.50, 0.42),
+      transparent: true, opacity: 0.30, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
       toneMapped: false,
     });
     overheadHeroLensMats.push(lampHaloMat);
-    // Exact 15 stations matching Backlight_Bar_00..14 along the 18x5m curved Hero screen canopy (arc center X=12.20, R=10.85)
-    for (let i = 0; i < 15; i++) {
-      const deg = -39.0 + (78.0 * i) / 14.0;
-      const rad = deg * Math.PI / 180.0;
-      const bx = 12.20 - 10.72 * Math.cos(rad);
-      const by = 10.72 * Math.sin(rad);
-      const bz = 5.66;
-      const holder = new THREE.Group();
-      holder.position.copy(b2t(bx, by, bz));
-      // Face inward toward audience center (20, 0, 2.0) tilted gently downward
-      holder.lookAt(b2t(18.0, by * 0.35, 1.5));
-      const lens = new THREE.Mesh(overheadCoreGeo, overheadOpticMat);
-      lens.rotation.y = Math.PI * 0.5;
-      lens.layers.enable(1);
-      holder.add(lens);
-      const halo = new THREE.Mesh(overheadHaloGeo, lampHaloMat);
-      halo.position.z = 0.06;
-      halo.layers.enable(1);
-      holder.add(halo);
-      overheadHeroFixtureGroup.add(holder);
-    }
+    const realOverheadLensEntries = [];
 
     function makeSoftBeamTex() {
       const c = document.createElement('canvas'); c.width = 64; c.height = 256;
@@ -2278,11 +2251,11 @@
             obj.material = getSharedClone('sideHalo', obj.material);
             obj.material.emissiveIntensity = 1.38;
             if (!sideHaloMats.includes(obj.material)) sideHaloMats.push(obj.material);
-          } else if (mname.includes('Backlight_Lens') || nm.includes('LensGlow') || (nm.includes('Stage_BeamPod') && nm.includes('Lens'))) {
-            // V9: Real 3D overhead Hero top fixtures & stage beam-pod optical lenses — true HDR self-lit emitters (ZERO fake cone sheets!)
+          } else if (mname.includes('Backlight_Lens') || (nm.includes('Backlight_Bar') && nm.includes('LensGlow')) || (nm.includes('Stage_BeamPod') && nm.includes('Lens'))) {
+            // V10.3: Real Blender 16x Backlight_Bar_00..15_LensGlow & 8x Stage_BeamPod_*_Lens — exact 1:1 native optical emitters!
             if (!sharedSpecialMats.has('overheadHeroLens')) {
               const lensMat = new THREE.MeshBasicMaterial({
-                color: new THREE.Color(2.90, 2.70, 2.35),
+                color: new THREE.Color(1.42, 1.32, 1.16),
                 toneMapped: false,
               });
               lensMat.name = 'M_OverheadHero_OpticalLens';
@@ -2290,6 +2263,9 @@
               overheadHeroLensMats.push(lensMat);
             }
             obj.material = sharedSpecialMats.get('overheadHeroLens');
+            if (nm.includes('Backlight_Bar') && nm.includes('LensGlow')) {
+              realOverheadLensEntries.push({ mesh: obj, visGrp });
+            }
           } else if (mname.includes('StageWash_LensGlow') || nm.includes('SM_StageWash_Lens_')) {
             // V10: Brightly lit HDR optical lenses on all 12 real Left/Right side-wall stage-wash track lamps!
             if (!sharedSpecialMats.has('sideWashLensHDR')) {
@@ -2473,10 +2449,16 @@
             hasAncestorPrefix(obj, 'Stage_1v3_Guest_') || hasAncestorPrefix(obj, 'Stage_1v1_Guest_') ||
             hasAncestorPrefix(obj, 'Stage_Keynote_Speaker')
           );
+          const isRealOpticalLens = (
+            mname.includes('Backlight_Lens') ||
+            (nm.includes('Backlight_Bar') && nm.includes('LensGlow')) ||
+            (nm.includes('Stage_BeamPod') && nm.includes('Lens')) ||
+            nm.startsWith('SM_StageWash_Lens_')
+          );
           const isProtectedNode = (
             isScreen ||
             isHumanNode ||
-            nm.startsWith('SM_StageWash_Lens_') ||
+            isRealOpticalLens ||
             nm.startsWith('SM_Atrium_GlassWall_') ||
             nm.startsWith('SM_Ext_HuangpuRiver') ||
             nm.startsWith('SM_Ext_SuzhouCreek') ||
@@ -2854,6 +2836,26 @@
             stageMirrorRef = stageMirror;
             optRoot.add(stageMirror.mesh);
             planarMirrors.push(stageMirror);
+          }
+        }
+
+        // V10.3: Attach subtle optical halos at the EXACT 0.000mm world center of each of the 16 real Blender Backlight_Bar_*_LensGlow meshes!
+        if (realOverheadLensEntries.length > 0) {
+          const ohHaloGeo = new THREE.PlaneGeometry(0.56, 0.14);
+          const audCenter = b2t(18.0, 0.0, 1.6);
+          for (const entry of realOverheadLensEntries) {
+            entry.mesh.updateMatrixWorld(true);
+            const b = new THREE.Box3().setFromObject(entry.mesh);
+            const c = new THREE.Vector3();
+            b.getCenter(c);
+            const dir = audCenter.clone().sub(c).normalize();
+            const halo = new THREE.Mesh(ohHaloGeo, lampHaloMat);
+            halo.position.copy(c).addScaledVector(dir, 0.032);
+            halo.lookAt(audCenter);
+            halo.layers.enable(1);
+            overheadHeroFixtureGroup.add(halo);
+            if (entry.visGrp === 'v15b') schemeObjects.v15b.push(halo);
+            else if (entry.visGrp === 'v11b') schemeObjects.v11b.push(halo);
           }
         }
 
